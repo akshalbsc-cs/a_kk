@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Love Universe</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+:root{
+  --bg:#030106; --panel:rgba(255,255,255,.055); --line:rgba(255,255,255,.12);
+  --red:#ff3158; --red2:#8e0928; --purple:#8b4dff; --gold:#ffd78a;
+  --text:#fff8fb; --muted:#bdb3bb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+#space{position:fixed;inset:0;z-index:-3;background:
+ radial-gradient(circle at 50% 45%,rgba(255,25,80,.10),transparent 22%),
+ radial-gradient(circle at 20% 20%,rgba(139,77,255,.10),transparent 25%),
+ radial-gradient(circle at 80% 80%,rgba(255,215,138,.05),transparent 20%),#030106}
+canvas{position:fixed;inset:0;z-index:-2}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+#cursor,#cursor2{position:fixed;pointer-events:none;z-index:100;transform:translate(-50%,-50%);border-radius:50%}
+#cursor{width:7px;height:7px;background:#fff;box-shadow:0 0 15px var(--red)}
+#cursor2{width:32px;height:32px;border:1px solid rgba(255,49,88,.65);transition:left .08s,top .08s}
+@media(pointer:coarse){#cursor,#cursor2{display:none}body{cursor:auto}}
+.screen{position:fixed;inset:0;overflow:auto;opacity:0;visibility:hidden;transform:scale(1.035);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1),visibility .7s}
+.screen.active{opacity:1;visibility:visible;transform:scale(1)}
+.center{min-height:100%;display:grid;place-items:center;padding:35px}
+.content{width:min(1100px,94vw);margin:auto;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:5px;color:var(--gold);text-transform:uppercase}
+h1,h2,h3{font-family:Cinzel,serif}
+.hero-title{font-size:clamp(42px,8vw,105px);line-height:.98;letter-spacing:-2px}
+.hero-title span{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.55)}
+.lead{max-width:680px;margin:22px auto;color:var(--muted);line-height:1.8;font-weight:300}
+.btn{border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,rgba(255,49,88,.18),rgba(139,77,255,.08));color:#fff;border-radius:999px;padding:14px 25px;letter-spacing:2px;text-transform:uppercase;font-size:11px;transition:.3s;box-shadow:0 10px 40px rgba(0,0,0,.25);backdrop-filter:blur(15px)}
+.btn:hover{transform:translateY(-3px) scale(1.03);border-color:rgba(255,49,88,.65);box-shadow:0 0 35px rgba(255,49,88,.18)}
+.btn.small{padding:10px 16px;font-size:10px}
+.nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:8px;padding:7px;border:1px solid var(--line);background:rgba(5,2,9,.55);backdrop-filter:blur(18px);border-radius:999px}
+.nav button{background:transparent;border:0;color:#aaa;padding:8px 11px;font-size:10px;letter-spacing:1px}
+.nav button:hover{color:#fff}
+.sound{position:fixed;right:18px;top:18px;z-index:40;border:1px solid var(--line);background:rgba(5,2,9,.55);color:#fff;border-radius:50%;width:38px;height:38px}
+.heart{position:relative;width:115px;height:115px;background:linear-gradient(135deg,#ff3158,#72051f);transform:rotate(-45deg);margin:0 auto 75px;border-radius:8px;box-shadow:0 0 35px rgba(255,49,88,.8),0 0 110px rgba(255,49,88,.35);animation:beat 1.25s infinite}
+.heart:before,.heart:after{content:"";position:absolute;width:115px;height:115px;border-radius:50%;background:inherit}
+.heart:before{top:-57px;left:0}.heart:after{left:57px;top:0}
+@keyframes beat{0%,100%{transform:rotate(-45deg) scale(1)}50%{transform:rotate(-45deg) scale(1.12)}}
+.portal-copy{font-family:Cinzel,serif;font-size:clamp(20px,3vw,34px);line-height:1.7}
+.portal-copy b{display:block;font-size:clamp(30px,6vw,72px)}
+.scrollhint{margin-top:55px;color:#777;font-size:10px;letter-spacing:4px}
+
+.universe{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;min-height:100%;padding:70px 6vw}
+@media(max-width:800px){.universe{grid-template-columns:1fr;text-align:center}}
+.orbit{width:min(520px,78vw);aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.08);position:relative;margin:auto;box-shadow:inset 0 0 90px rgba(139,77,255,.07)}
+.core{position:absolute;left:50%;top:50%;width:130px;height:130px;transform:translate(-50%,-50%) rotate(-45deg);background:linear-gradient(135deg,#ff3158,#72051f);border-radius:18px;box-shadow:0 0 60px #ff3158;animation:beat 1.1s infinite}
+.core:before,.core:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;background:inherit}.core:before{top:-65px}.core:after{left:65px}
+.ring{position:absolute;inset:10%;border:1px dashed rgba(255,49,88,.16);border-radius:50%;animation:spin 22s linear infinite}.ring.r2{inset:23%;animation-duration:14s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb{position:absolute;width:55px;height:55px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:0 0 25px rgba(255,49,88,.18);cursor:pointer;transition:.3s}
+.orb:hover{scale:1.2;box-shadow:0 0 35px rgba(255,49,88,.5)}
+.o1{left:10%;top:20%}.o2{right:8%;top:28%}.o3{right:18%;bottom:12%}.o4{left:12%;bottom:16%}
+
+.panel{min-height:100%;padding:90px 5vw;display:flex;align-items:center;justify-content:center}
+.panel-inner{width:min(1050px,94vw);text-align:center}
+.section-title{font-size:clamp(35px,6vw,75px);margin-bottom:12px}
+.muted{color:var(--muted);line-height:1.7}
+.tap-heart{font-size:130px;display:inline-block;filter:drop-shadow(0 0 25px #ff3158);animation:beat 1s infinite;user-select:none}
+.tap-heart:active{transform:scale(.88)}
+.count{font-size:12px;letter-spacing:3px;margin:20px}
+.progress{width:min(400px,80vw);height:3px;background:#24151a;margin:15px auto;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--purple));transition:.2s}
+
+.galaxy{width:min(720px,88vw);aspect-ratio:1;margin:40px auto;position:relative;border-radius:50%;border:1px solid rgba(255,255,255,.08);background:radial-gradient(circle,rgba(255,49,88,.07),transparent 45%);box-shadow:0 0 100px rgba(139,77,255,.08)}
+.gplanet{position:absolute;width:90px;height:90px;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:10px;letter-spacing:1px;background:radial-gradient(circle at 30% 25%,#ff6b86,#450016 65%);box-shadow:0 0 30px rgba(255,49,88,.4);transition:.4s;cursor:pointer}
+.gplanet:hover{scale:1.25;z-index:2}.gp1{left:43%;top:-25px}.gp2{right:-25px;top:39%}.gp3{left:43%;bottom:-25px}.gp4{left:-25px;top:39%}.gp5{left:12%;top:10%}
+.memory-card{position:fixed;inset:0;background:rgba(2,0,5,.82);backdrop-filter:blur(18px);display:none;place-items:center;z-index:60;padding:25px}.memory-card.show{display:grid}.memory-box{width:min(650px,92vw);padding:45px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,49,88,.11),rgba(139,77,255,.07));border-radius:28px;text-align:center;box-shadow:0 30px 100px #000}.memory-box h2{font-size:42px;margin:15px}
+
+.film{display:flex;gap:14px;overflow:auto;padding:25px 5px;scroll-snap-type:x mandatory}.chapter{min-width:min(650px,84vw);height:370px;scroll-snap-align:center;border:1px solid var(--line);border-radius:25px;padding:45px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:linear-gradient(130deg,rgba(255,49,88,.12),rgba(139,77,255,.06)),rgba(255,255,255,.025);position:relative;overflow:hidden}.chapter:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(255,255,255,.05),transparent);transform:translateX(-100%);animation:shine 5s infinite}@keyframes shine{50%,100%{transform:translateX(100%)}}.chapter small{color:var(--gold);letter-spacing:4px}.chapter h2{font-size:clamp(30px,5vw,62px);margin-top:20px;line-height:1.1}
+
+.scanner{width:300px;aspect-ratio:1;border-radius:50%;margin:35px auto;display:grid;place-items:center;position:relative;border:1px solid rgba(255,49,88,.45);box-shadow:0 0 80px rgba(255,49,88,.15),inset 0 0 60px rgba(139,77,255,.08)}
+.scanner:before,.scanner:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.12)}.scanner:before{inset:25px}.scanner:after{inset:60px}.scanline{position:absolute;width:100%;height:1px;background:#ff3158;box-shadow:0 0 15px #ff3158;animation:scan 2.5s linear infinite}@keyframes scan{to{transform:rotate(360deg)}}
+.percent{font-size:50px;font-family:Cinzel,serif}
+
+.gamebox{width:min(900px,94vw);height:430px;border:1px solid var(--line);border-radius:28px;background:rgba(255,255,255,.025);position:relative;overflow:hidden;margin:25px auto}.gameheart{position:absolute;font-size:55px;user-select:none;transition:left .15s,top .15s;filter:drop-shadow(0 0 18px #ff3158);cursor:pointer}.stats{display:flex;justify-content:center;gap:35px;color:#bbb;font-size:11px;letter-spacing:2px}.stats b{color:#fff}
+
+.envelope{width:310px;height:205px;margin:45px auto;position:relative;background:linear-gradient(145deg,#7b0926,#35000f);border-radius:4px;box-shadow:0 25px 80px rgba(0,0,0,.5);cursor:pointer}.flap{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 60%);background:#a80b35;transform-origin:top;transition:1s;z-index:3}.letter{position:absolute;width:280px;min-height:180px;left:15px;top:10px;background:#fff8ef;color:#35111b;padding:24px;border-radius:3px;transition:1s;z-index:2;font-family:Cinzel,serif}.envelope.open .flap{transform:rotateX(180deg)}.envelope.open .letter{transform:translateY(-130px);z-index:4}.seal{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#ff3158;z-index:4}
+
+.starmap{width:min(900px,94vw);height:480px;margin:30px auto;border:1px solid var(--line);border-radius:25px;position:relative;background-image:radial-gradient(rgba(255,255,255,.4) 1px,transparent 1px);background-size:35px 35px;overflow:hidden}.star{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff,0 0 25px #ff3158;cursor:pointer}.star.on{scale:1.8}.starline{position:absolute;height:1px;background:rgba(255,215,138,.6);transform-origin:left center;pointer-events:none}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:min(900px,94vw);margin:45px auto}.door{height:390px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,49,88,.10),rgba(255,255,255,.015));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:.45s;cursor:pointer;position:relative;overflow:hidden}.door:hover{transform:perspective(700px) rotateY(-8deg) translateY(-10px);box-shadow:0 20px 70px rgba(255,49,88,.14)}.door span{font-size:55px}.door b{font-family:Cinzel,serif;letter-spacing:2px}.door small{color:#888;max-width:170px;line-height:1.6;text-align:center}@media(max-width:700px){.doors{grid-template-columns:1fr}.door{height:230px}}
+
+.time-ring{width:320px;height:320px;border:2px solid rgba(139,77,255,.5);border-radius:50%;margin:35px auto;display:grid;place-items:center;position:relative;box-shadow:0 0 100px rgba(139,77,255,.15)}.time-ring:before,.time-ring:after{content:"";position:absolute;border:1px dashed rgba(255,255,255,.15);border-radius:50%;animation:spin 8s linear infinite}.time-ring:before{inset:25px}.time-ring:after{inset:65px;animation-direction:reverse}.time-core{width:65px;height:65px;border-radius:50%;background:#ff3158;box-shadow:0 0 40px #ff3158}.slider{width:min(650px,90vw);accent-color:#ff3158}
+
+.invisible{background:#000}.reveal{font-family:Cinzel,serif;font-size:clamp(28px,5vw,65px);line-height:1.5;color:#080808;max-width:900px;transition:color .2s}
+
+.puzzle{width:330px;height:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:30px auto}.piece{display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#ff3158,#450016);border:1px solid rgba(255,255,255,.15);border-radius:10px;cursor:grab;user-select:none;transition:.25s}.piece.dragging{opacity:.4}.piece.correct{box-shadow:inset 0 0 0 2px var(--gold)}
+
+.countdown-number{font:clamp(120px,25vw,300px) Cinzel,serif;text-shadow:0 0 60px #ff3158}
+.final-heart{font-size:150px;filter:drop-shadow(0 0 45px #ff3158);animation:beat 1s infinite}.final-copy{font-family:Cinzel,serif;font-size:clamp(30px,5vw,70px);max-width:900px;line-height:1.35;margin:25px auto}
+.toast{position:fixed;left:50%;bottom:35px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:80;padding:13px 20px;border:1px solid var(--line);background:rgba(8,3,10,.82);backdrop-filter:blur(14px);border-radius:999px;font-size:12px;transition:.3s}.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* LOGIN */
+#loginGate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:
+ radial-gradient(circle at 50% 35%,rgba(255,49,88,.16),transparent 28%),
+ radial-gradient(circle at 20% 80%,rgba(139,77,255,.12),transparent 25%),#030106;transition:opacity .8s,visibility .8s}
+#loginGate.hide{opacity:0;visibility:hidden;pointer-events:none}
+.login-card{width:min(430px,92vw);padding:42px 34px;border:1px solid rgba(255,255,255,.14);border-radius:30px;background:rgba(255,255,255,.055);backdrop-filter:blur(25px);box-shadow:0 30px 100px #000;text-align:center;position:relative;overflow:hidden}
+.login-card:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,49,88,.12);filter:blur(35px);left:50%;top:-100px;transform:translateX(-50%)}
+.login-heart{font-size:62px;filter:drop-shadow(0 0 25px #ff3158);animation:beat 1.15s infinite;margin-bottom:14px}
+.login-card h1{font-size:34px;margin-bottom:8px}
+.login-card p{color:#aaa;font-size:12px;line-height:1.7;margin-bottom:25px}
+.field{position:relative;margin:12px 0}
+.field input{width:100%;padding:15px 17px;border-radius:14px;border:1px solid rgba(255,255,255,.13);outline:none;background:rgba(0,0,0,.28);color:#fff}
+.field input:focus{border-color:rgba(255,49,88,.7);box-shadow:0 0 25px rgba(255,49,88,.1)}
+.login-error{height:20px;color:#ff6682;font-size:11px;margin-top:10px}
+.login-note{font-size:9px!important;color:#666!important;margin:14px 0 0!important}
+
+/* PHOTO GALLERY */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:min(1050px,94vw);margin:30px auto}
+.photo-card{height:310px;border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;background:linear-gradient(145deg,rgba(255,49,88,.12),rgba(139,77,255,.06));cursor:pointer;transition:.4s}
+.photo-card:hover{transform:translateY(-8px) rotateX(2deg);box-shadow:0 25px 70px rgba(255,49,88,.15)}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-card .photo-label{position:absolute;left:0;right:0;bottom:0;padding:35px 18px 17px;background:linear-gradient(transparent,rgba(0,0,0,.9));font-family:Cinzel,serif}
+.photo-placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:25px;color:#999}
+.photo-placeholder b{display:block;color:#fff;font-family:Cinzel,serif;font-size:22px;margin-bottom:8px}
+.photo-tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px auto}
+.photo-tools input{display:none}
+.photo-viewer{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.9);backdrop-filter:blur(15px);display:none;place-items:center;padding:25px}
+.photo-viewer.show{display:grid}
+.photo-viewer img{max-width:min(900px,92vw);max-height:78vh;object-fit:contain;border-radius:18px;box-shadow:0 30px 100px #000}
+.photo-viewer .close-photo{position:absolute;right:25px;top:20px}
+
+/* NEW GAME: HEART HUNT */
+.huntbox{width:min(900px,94vw);height:430px;border:1px solid var(--line);border-radius:28px;background:
+ radial-gradient(circle at 50% 50%,rgba(255,49,88,.08),transparent 35%),rgba(255,255,255,.025);
+ position:relative;overflow:hidden;margin:25px auto;touch-action:none}
+.hunt-item{position:absolute;user-select:none;cursor:pointer;transition:transform .15s}
+.gold-heart{font-size:43px;filter:drop-shadow(0 0 16px #ffd78a)}
+.dark-heart{font-size:38px;filter:drop-shadow(0 0 12px #6e1740)}
+.hunt-start{display:grid;place-items:center;height:100%;gap:15px}
+.hunt-message{font-family:Cinzel,serif;font-size:26px}
+.hunt-result{font-size:18px;margin:12px;color:#ffd78a}
+@media(max-width:700px){.photo-grid{grid-template-columns:1fr}.photo-card{height:360px}.huntbox{height:390px}}
+
+
+/* SCENE 13 — LOVE MATCH */
+.memory-board{
+  width:min(620px,92vw);
+  margin:28px auto;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  perspective:1000px;
+}
+.memory-card-game{
+  height:105px;
+  position:relative;
+  cursor:pointer;
+  transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.2,.75,.2,1);
+}
+.memory-card-game.flipped,
+.memory-card-game.matched{transform:rotateY(180deg)}
+.memory-face{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  border-radius:17px;
+  border:1px solid rgba(255,255,255,.13);
+  display:grid;
+  place-items:center;
+}
+.memory-back{
+  background:
+    radial-gradient(circle at 50% 40%,rgba(255,49,88,.18),transparent 35%),
+    linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,49,88,.05));
+  font-size:27px;
+  box-shadow:inset 0 0 25px rgba(255,49,88,.05);
+}
+.memory-back:after{content:"♥";opacity:.7;filter:drop-shadow(0 0 12px #ff3158)}
+.memory-front{
+  transform:rotateY(180deg);
+  background:linear-gradient(145deg,#ff3158,#4b0017);
+  font-size:39px;
+  box-shadow:0 0 28px rgba(255,49,88,.25);
+}
+.memory-card-game.matched .memory-front{
+  background:linear-gradient(145deg,#ffd78a,#7c3d00);
+  box-shadow:0 0 35px rgba(255,215,138,.3);
+}
+@media(max-width:600px){
+  .memory-board{grid-template-columns:repeat(3,1fr);gap:9px}
+  .memory-card-game{height:88px}
+}
+
+</style>
+</head>
+<body>
+<audio id="bgMusic" src="vasee.mp3" loop preload="auto"></audio>
+
+<div id="loginGate">
+  <div class="login-card">
+    <div class="login-heart">♥</div>
+    <div class="eyebrow">PRIVATE LOVE UNIVERSE</div>
+    <h1>Welcome Back</h1>
+    <p>This little universe is locked.<br>Enter the secret details to continue.</p>
+    <form onsubmit="return unlockLove(event)">
+      <div class="field"><input id="loginUser" type="text" autocomplete="off" placeholder="Username" required></div>
+      <div class="field"><input id="loginPass" type="password" autocomplete="off" placeholder="Password" required></div>
+      <button class="btn" type="submit">Unlock ♥</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+    <p class="login-note">This is a front-end demo lock, not real security.</p>
+  </div>
+</div>
+
+<div id="space"></div>
+<canvas id="stars"></canvas>
+<div class="noise"></div>
+<div id="cursor"></div><div id="cursor2"></div>
+<button class="sound" id="soundBtn" title="Sound">♪</button>
+<div class="nav">
+  <button onclick="show('portal')">HOME</button>
+  <button onclick="show('universe')">UNIVERSE</button>
+  <button onclick="show('gallery')">PHOTOS</button>
+  <button onclick="show('games')">GAMES</button>
+  <button onclick="show('final')">FINAL</button>
+</div>
+
+<section class="screen active" id="portal">
+  <div class="center">
+    <div class="content">
+      <div class="heart"></div>
+      <div class="eyebrow">AN INTERACTIVE FRIENDSHIP EXPERIENCE</div>
+      <div class="portal-copy">Some stories are written...<b>some stories are felt.</b></div>
+      <p class="lead">Enter a universe of memories, secrets, games and tiny surprises. Explore slowly. Click things. There are hidden moments everywhere.</p>
+      <button class="btn" onclick="show('universe')">Enter the Frienship Universe ♥</button>
+      <div class="scrollhint">NO ORDINARY WEBSITE · BEGIN THE JOURNEY</div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="universe">
+  <div class="universe">
+    <div class="orbit" id="orbit">
+      <div class="ring"></div><div class="ring r2"></div>
+      <div class="core"></div>
+      <div class="orb o1" onclick="memory('The Beginning','Our friendship began with a simple moment, but we never knew it would become such a beautiful journey..')">☾</div>
+      <div class="orb o2" onclick="memory('The Moments','The first time I saw you was at Sandhiya’s wedding, but back then, I never imagined that we would become this close..')">✦</div>
+      <div class="orb o3" onclick="memory('Our Connection','I don’t know whether to call this friendship or something beyond that, but whatever this relationship is today, I’m genuinely so happy to have you in my life.')">♥</div>
+      <div class="orb o4" onclick="memory('Be Forever','Even if we call this friendship, All I wish is for this bond to stay with me until the very end. I just want you to be a part of my life forever.Some stories deserve another chapter.')">∞</div>
+    </div>
+    <div class="content" style="text-align:left">
+      <div class="eyebrow">SCENE 02 · THE UNIVERSE</div>
+      <h1 class="section-title">Every universe has a story.</h1>
+      <p class="lead" style="margin-left:0">This one begins with a heartbeat. Move your pointer around the universe and discover the glowing memories.</p>
+      <button class="btn" onclick="show('heartbeat')">Wake the Universe ♥</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="heartbeat">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 03 · HEARTBEAT</div>
+    <h1 class="section-title">Wake the universe.</h1>
+    <p class="muted">Tap the heart 20 times. Something changes when you reach the final beat.</p>
+    <div class="tap-heart" onclick="beatHeart(event)">♥</div>
+    <div class="count">HEARTBEATS <b id="beatCount">0</b> / 20</div>
+    <div class="progress"><i id="beatProgress"></i></div>
+    <button class="btn" onclick="show('galaxy')">Skip to Memory Galaxy</button>
+  </div></div>
+</section>
+
+<section class="screen" id="galaxy">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 04 · MEMORY GALAXY</div>
+    <h1 class="section-title">Five worlds. Five little stories.</h1>
+    <p class="muted">Click a planet. Each one opens a cinematic memory.</p>
+    <div class="galaxy">
+      <div class="gplanet gp1" onclick="memory('SECOND MEET','The second time I saw you at Sandhiya’s house, you were walking around like a little kitten.')">☾<br>SECOND MEET</div>
+      <div class="gplanet gp2" onclick="memory('LAUGHTER','The best memories are the ones filled with uncontrollable laughter.')">✦<br>LAUGHTER</div>
+      <div class="gplanet gp3" onclick="memory('PARTNERS IN CRIME','Some friendships grow quietly and become impossible to replace.')">♥<br>PARTNERS IN CRIME</div>
+      <div class="gplanet gp4" onclick="memory('GOOD TIMES','I never thought I’d travel alone with you, but somehow, that happened today (15/08/2026)')">❀<br>GOOD TIMES</div>
+      <div class="gplanet gp5" onclick="memory('ALWAYS US','Maybe forever is simply another beautiful beginning.')">∞<br>ALWAYS US</div>
+    </div>
+    <button class="btn" onclick="show('film')">Continue the Story →</button>
+  </div></div>
+</section>
+
+<section class="screen" id="film">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 05 · MEMORY FILM</div>
+    <h1 class="section-title">A story in four frames.</h1>
+    <div class="film">
+<article class="chapter">
+  <small>CHAPTER 01</small>
+  <h2>It all started with a simple hello.</h2>
+  <p class="muted">Two people, one little moment, and a friendship that slowly began.</p>
+</article>
+
+<article class="chapter">
+  <small>CHAPTER 02</small>
+  <h2>Then came the crazy little moments.</h2>
+  <p class="muted">Random talks, silly laughs, and memories we never planned.</p>
+</article>
+
+<article class="chapter">
+  <small>CHAPTER 03</small>
+  <h2>Somehow, you became part of my everyday life.</h2>
+  <p class="muted">From small conversations to unforgettable memories, everything started feeling special.</p>
+</article>
+
+<article class="chapter">
+  <small>CHAPTER 04</small>
+  <h2>And then came the memories worth keeping.</h2>
+  <p class="muted">The kind of moments we can look back on and laugh about years later.</p>
+</article>
+    <button class="btn" onclick="show('detector')">Run Love Detector</button>
+  </div></div>
+</section>
+
+<section class="screen" id="detector">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 06 · FUTURE TECHNOLOGY</div>
+    <h1 class="section-title">LOVE DETECTOR 100</h1>
+    <p class="muted">A completely unnecessary machine for a completely necessary question.</p>
+    <div class="scanner"><div class="scanline"></div><div><div class="percent" id="percent">00%</div><small id="scanStatus">READY</small></div></div>
+    <button class="btn" id="scanBtn" onclick="scanLove()">Start Scan</button>
+  </div></div>
+</section>
+
+
+<section class="screen" id="gallery">
+  <div class="panel">
+    <div class="panel-inner">
+
+      <div class="eyebrow">SCENE 07 · YOUR MEMORIES</div>
+
+      <h1 class="section-title">The Photo Vault ♥</h1>
+
+      <p class="muted">
+        Your favourite memories, captured forever.
+      </p>
+
+      <div class="photo-grid" id="photoGrid">
+
+        <div class="photo-card" onclick="openPhoto('ph1.jpeg')">
+          <img src="ph1.jpeg" alt="Memory 01">
+          <div class="photo-label">Memory 01</div>
+        </div>
+
+        <div class="photo-card" onclick="openPhoto('ph2.jpeg')">
+          <img src="ph2.jpeg" alt="Memory 02">
+          <div class="photo-label">Memory 02</div>
+        </div>
+
+        <div class="photo-card" onclick="openPhoto('ph3.jpeg')">
+          <img src="ph3.jpeg" alt="Memory 03">
+          <div class="photo-label">Memory 03</div>
+        </div>
+
+        <div class="photo-card" onclick="openPhoto('ph4.jpeg')">
+          <img src="ph4.jpeg" alt="Memory 04">
+          <div class="photo-label">Memory 04</div>
+        </div>
+
+        <div class="photo-card" onclick="openPhoto('ph5.jpeg')">
+          <img src="ph5.jpeg" alt="Memory 05">
+          <div class="photo-label">Memory 05</div>
+        </div>
+
+      </div>
+
+      <div class="photo-tools">
+        <label class="btn small" for="photoInput">
+          + ADD PHOTO
+        </label>
+
+        <input
+          id="photoInput"
+          type="file"
+          accept="image/*"
+          multiple
+        >
+
+        <button class="btn small" onclick="clearPhotos()">
+          CLEAR ADDED PHOTOS
+        </button>
+      </div>
+
+      <button class="btn small" onclick="show('games')">
+        Continue →
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="games">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 08 · NEW MINI GAME</div>
+    <h1 class="section-title">Heart Hunt ♥</h1>
+    <p class="muted">Catch the glowing hearts. Avoid the dark hearts. Get 3 points before the 60-second timer ends.</p>
+    <div class="stats"><span>SCORE <b id="huntScore">0</b></span><span>TIME <b id="huntTime">60</b></span><span>BEST <b id="huntBest">0</b></span></div>
+    <div class="huntbox" id="huntbox">
+      <div class="hunt-start" id="huntStart">
+        <div class="hunt-message">Ready for the Heart Hunt?</div>
+        <button class="btn" onclick="startHunt()">Start Hunt</button>
+      </div>
+    </div>
+    <button class="btn small" onclick="show('envelope')">Open Secret Envelope</button>
+  </div></div>
+</section>
+
+
+<section class="screen" id="envelope">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 08 · SECRET</div>
+    <h1 class="section-title">Someone left you a secret.</h1>
+    <p class="muted">Click the envelope.</p>
+    <div class="envelope" id="envelopeBox" onclick="openEnvelope()">
+      <div class="flap"></div>
+      <div class="letter"><p id="letter"></p><br><b>— With love ♥</b></div>
+      <div class="seal">♥</div>
+    </div>
+    <button class="btn" onclick="show('constellation')">Find the Constellation</button>
+  </div></div>
+</section>
+
+<section class="screen" id="constellation">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 09 · CONSTELLATION</div>
+    <h1 class="section-title">Build your constellation.</h1>
+    <p class="muted">Click all seven stars. Watch them connect.</p>
+    <div class="starmap" id="starmap">
+      <div class="star" style="left:18%;top:22%" data-msg="A smile."></div>
+      <div class="star" style="left:36%;top:12%" data-msg="A conversation."></div>
+      <div class="star" style="left:56%;top:22%" data-msg="A random memory."></div>
+      <div class="star" style="left:76%;top:42%" data-msg="A beautiful moment."></div>
+      <div class="star" style="left:61%;top:69%" data-msg="A heartbeat."></div>
+      <div class="star" style="left:39%;top:78%" data-msg="A forever feeling."></div>
+      <div class="star" style="left:20%;top:61%" data-msg="One unforgettable day."></div>
+    </div>
+    <div id="starText" class="muted">0 / 7 stars discovered</div>
+    <button class="btn" onclick="show('doors')">Choose a Door</button>
+  </div></div>
+</section>
+
+<section class="screen" id="doors">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 10 · THE HALLWAY</div>
+    <h1 class="section-title">Choose a door.</h1>
+    <p class="muted">Each door tells a different little story.</p>
+    <div class="doors">
+      <div class="door" onclick="door('Memory','Some memories never really leave us.Oruvella namba rendu perrum pesama ponallum u always in my heart ga')"><span>♥</span><b>MEMORY</b><small>Walk through what has already happened.</small></div>
+      <div class="door" onclick="door('Secret','Actually I have huge interest on you.')"><span>✉</span><b>SECRET</b><small>There is always something hidden.</small></div>
+      <div class="door" onclick="door('Forever','Some stories do not need an ending.Like that namba rendu peru relationship kum end illa even its friendship or ....')"><span>∞</span><b>FOREVER</b><small>Maybe the next chapter is still waiting.</small></div>
+    </div>
+    <button class="btn" onclick="show('time')">Enter the Time Machine</button>
+  </div></div>
+</section>
+
+<section class="screen" id="time">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 11 · TIME MACHINE</div>
+    <h1 class="section-title">If you could revisit one moment...</h1>
+    <div class="time-ring"><div class="time-core"></div></div>
+    <input class="slider" type="range" min="0" max="100" value="50" oninput="timeTravel(this.value)">
+    <h2 id="timeText" style="margin:25px auto;max-width:800px">Somewhere between yesterday and tomorrow...</h2>
+    <button class="btn" onclick="show('invisible')">Look Closer</button>
+  </div></div>
+</section>
+
+<section class="screen invisible" id="invisible">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 12 · HIDDEN MESSAGE</div>
+    <h1 class="section-title">Move your pointer.</h1>
+    <div class="reveal" id="reveal">Some feelings are invisible...<br>until someone chooses to look closer.</div>
+    <button class="btn" onclick="show('puzzle')" style="margin-top:45px">Find the Pieces</button>
+  </div></div>
+</section>
+
+<section class="screen" id="puzzle">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">SCENE 13 · LOVE MATCH</div>
+    <h1 class="section-title">Find the matching hearts.</h1>
+    <p class="muted">Turn over two cards at a time. Find all six matching pairs before the moves run out.</p>
+
+    <div class="stats" style="margin:24px 0">
+      <span>MATCHES <b id="matchCount">0</b> / 6</span>
+      <span>MOVES <b id="matchMoves">0</b></span>
+      <span>BEST <b id="matchBest">--</b></span>
+    </div>
+
+    <div class="memory-board" id="memoryBoard"></div>
+
+    <div id="matchStatus" class="muted" style="min-height:25px;margin:18px 0">
+      Every heart has a twin. Can you find them all?
+    </div>
+
+    <button class="btn" onclick="startLoveMatch()">Shuffle & Play Again</button>
+    <button class="btn small" onclick="startCountdown()">Continue →</button>
+  </div></div>
+</section>
+
+<section class="screen" id="countdown">
+  <div class="center"><div class="content"><div class="eyebrow">ONE LAST SECRET</div><div class="countdown-number" id="countdownNumber">5</div></div></div>
+</section>
+
+<section class="screen" id="final">
+  <div class="panel"><div class="panel-inner">
+    <div class="eyebrow">THE FINAL SCENE</div>
+    <div class="final-heart">♥</div>
+    <div class="final-copy" id="finalCopy">FRIENDSHIP IS NOT ONE MOMENT.</div>
+    <p class="lead">It's every little moment that becomes forever.</p>
+    <p class="lead"> I Really like you so much to be honest I have some interest on you but I need some time may be it will become as a ....</p>
+     <p class="lead">Na irukken don't worry.</p>
+    
+    <button class="btn" onclick="finalReveal()">Reveal the Last Surprise</button>
+    <button class="btn small" onclick="show('portal')">Replay</button>
+  </div></div>
+</section>
+
+<div class="memory-card" id="memoryModal"><div class="memory-box"><div class="eyebrow">MEMORY UNLOCKED</div><h2 id="memoryTitle"></h2><p class="muted" id="memoryText"></p><button class="btn" onclick="closeMemory()">Close</button></div></div>
+
+<div class="photo-viewer" id="photoViewer" onclick="closePhoto(event)">
+  <button class="btn small close-photo">CLOSE ×</button>
+  <img id="viewerImage" src="" alt="Memory photo">
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+
+function show(id){
+  $$('.screen').forEach(x=>x.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+  burst(innerWidth/2,innerHeight/2,18);
+}
+function toast(t){
+  const x=$('#toast'); x.textContent=t; x.classList.add('show');
+  clearTimeout(window._toast); window._toast=setTimeout(()=>x.classList.remove('show'),1800);
+}
+
+/* cursor */
+const c=$('#cursor'),c2=$('#cursor2');
+document.addEventListener('mousemove',e=>{
+  c.style.left=e.clientX+'px'; c.style.top=e.clientY+'px';
+  c2.style.left=e.clientX+'px'; c2.style.top=e.clientY+'px';
+  const r=$('#reveal');
+  if(r){
+    const x=(e.clientX/innerWidth)*100, y=(e.clientY/innerHeight)*100;
+    r.style.background=`radial-gradient(circle at ${x}% ${y}%,#fff 0,#fff 45px,#080808 130px)`;
+    r.style.webkitBackgroundClip='text'; r.style.backgroundClip='text';
+    r.style.color='transparent';
+  }
+  const orbit=$('#orbit');
+  if(orbit){
+    const rx=(e.clientX/innerWidth-.5)*10, ry=(e.clientY/innerHeight-.5)*10;
+    orbit.style.transform=`rotateX(${-ry}deg) rotateY(${rx}deg)`;
+  }
+});
+
+/* particles */
+const canvas=$('#stars'),ctx=canvas.getContext('2d');
+let P=[];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+resize(); addEventListener('resize',resize);
+for(let i=0;i<180;i++) P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.6,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,a:.25+Math.random()*.75});
+function particles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  P.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=innerWidth;if(p.x>innerWidth)p.x=0;
+    if(p.y<0)p.y=innerHeight;if(p.y>innerHeight)p.y=0;
+    ctx.globalAlpha=p.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;requestAnimationFrame(particles);
+}
+particles();
+
+/* burst */
+function burst(x,y,n=20){
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');
+    s.textContent=Math.random()>.45?'♥':'✦';
+    s.style.position='fixed';s.style.left=x+'px';s.style.top=y+'px';s.style.zIndex=90;
+    s.style.pointerEvents='none';s.style.color=Math.random()>.5?'#ff3158':'#ffd78a';
+    s.style.fontSize=(10+Math.random()*18)+'px';
+    const a=Math.random()*Math.PI*2,d=50+Math.random()*180;
+    s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(0)`,opacity:0}],{duration:800+Math.random()*500,easing:'cubic-bezier(.2,.8,.2,1)'});
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1400);
+  }
+}
+
+/* heartbeat */
+let beats=0;
+function beatHeart(e){
+  beats++;
+  $('#beatCount').textContent=beats;
+  $('#beatProgress').style.width=(beats/20*100)+'%';
+  burst(e.clientX,e.clientY,10);
+  if(beats===5) toast('The heartbeat is getting stronger...');
+  if(beats===10) toast('The universe heard you.');
+  if(beats>=20){
+    toast('You woke the universe ♥');
+    setTimeout(()=>show('galaxy'),900);
+  }
+}
+
+/* memory */
+function memory(title,text){
+  $('#memoryTitle').textContent=title;
+  $('#memoryText').textContent=text;
+  $('#memoryModal').classList.add('show');
+  burst(innerWidth/2,innerHeight/2,30);
+}
+function closeMemory(){$('#memoryModal').classList.remove('show')}
+
+/* detector */
+let scanning=false;
+function scanLove(){
+  if(scanning)return; scanning=true;
+  let n=0; const out=$('#percent'),status=$('#scanStatus'),btn=$('#scanBtn');
+  btn.disabled=true; btn.style.opacity=.5;
+  const steps=['Scanning emotions...','Analyzing memories...','Detecting heartbeat...','Calculating chemistry...'];
+  let si=0; status.textContent=steps[0];
+  const timer=setInterval(()=>{
+    n+=Math.ceil(Math.random()*4); if(n>100)n=100;
+    out.textContent=n+'%';
+    status.textContent=steps[Math.min(steps.length-1,Math.floor(n/26))];
+    if(n>=100){
+      clearInterval(timer); out.textContent='∞%';status.textContent='LOVE LEVEL: INFINITE ♥';
+      burst(innerWidth/2,innerHeight/2,45);
+      setTimeout(()=>{scanning=false;btn.disabled=false;btn.style.opacity=1;show('games')},1800);
+    }
+  },65);
+}
+
+/* game */
+let game={running:false,score:0,time:20,combo:0,timer:null};
+function placeHeart(){
+  const box=$('#gamebox'),h=$('#gameheart');
+  h.style.left=Math.max(5,Math.random()*(box.clientWidth-70))+'px';
+  h.style.top=Math.max(5,Math.random()*(box.clientHeight-70))+'px';
+}
+function startGame(){
+  if(game.running)return;
+  game={running:true,score:0,time:20,combo:0,timer:null};
+  $('#score').textContent=0;$('#combo').textContent=0;$('#gameTime').textContent=20;$('#gameBtn').textContent='Game Running...';
+  placeHeart();
+  game.timer=setInterval(()=>{
+    game.time--;$('#gameTime').textContent=game.time;
+    if(game.time<=0){
+      clearInterval(game.timer);game.running=false;$('#gameBtn').textContent='Play Again';
+      toast(`Time up! Score: ${game.score}`);
+    }
+  },1000);
+}
+function catchHeart(e){
+  if(!game.running)return;
+  game.score++;game.combo++;$('#score').textContent=game.score;$('#combo').textContent=game.combo;
+  burst(e.clientX,e.clientY,8);placeHeart();
+  if(game.combo===3)toast('NICE!');
+  if(game.combo===5)toast('HEART HUNTER!');
+  if(game.combo===10)toast('UNSTOPPABLE!');
+}
+
+/* envelope */
+let typed=false;
+function openEnvelope(){
+  $('#envelopeBox').classList.add('open');
+  if(typed)return; typed=true;
+  const text='Some moments become memories. Some memories become stories. And some stories become forever. ♥';
+  const out=$('#letter');let i=0;
+  const timer=setInterval(()=>{out.textContent+=text[i++];if(i>=text.length)clearInterval(timer)},35);
+}
+
+/* constellation */
+const stars=$$('.star');let found=0,lastStar=null;
+stars.forEach(s=>s.addEventListener('click',()=>{
+  if(s.classList.contains('on'))return;
+  s.classList.add('on');found++;
+  $('#starText').textContent=found+' / 7 stars discovered · '+s.dataset.msg;
+  if(lastStar) connectStars(lastStar,s);
+  lastStar=s;burst(s.getBoundingClientRect().left,s.getBoundingClientRect().top,8);
+  if(found===7){toast('Your constellation is complete ♥');burst(innerWidth/2,innerHeight/2,45)}
+}));
+function connectStars(a,b){
+  const map=$('#starmap'),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect(),mr=map.getBoundingClientRect();
+  const x1=ar.left+ar.width/2-mr.left,y1=ar.top+ar.height/2-mr.top;
+  const x2=br.left+br.width/2-mr.left,y2=br.top+br.height/2-mr.top;
+  const line=document.createElement('i');line.className='starline';
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  line.style.width=len+'px';line.style.left=x1+'px';line.style.top=y1+'px';line.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
+  map.appendChild(line);
+}
+
+/* doors */
+function door(name,text){memory(name,text)}
+
+/* time */
+function timeTravel(v){
+  const t=$('#timeText');
+  if(v<20)t.textContent='A moment waiting to be remembered...';
+  else if(v<45)t.textContent='Somewhere between yesterday and today...';
+  else if(v<70)t.textContent='A beautiful moment frozen in time...';
+  else if(v<90)t.textContent='Maybe the best moments are still ahead.';
+  else t.textContent='The future is another story waiting to happen. ♥';
+}
+
+/* SCENE 13 — LOVE MATCH */
+const matchSymbols=['♥','♥','∞','∞','✦','✦','❀','❀','☾','☾','♡','♡'];
+let matchCards=[];
+let firstMatch=null,secondMatch=null,matchLock=false;
+let matchCount=0,matchMoves=0,matchBest=Number(localStorage.getItem('loveMatchBest')||0);
+
+if(matchBest>0) $('#matchBest').textContent=matchBest;
+
+function startLoveMatch(){
+  matchSymbols.sort(()=>Math.random()-.5);
+  matchCards=[];firstMatch=null;secondMatch=null;matchLock=false;
+  matchCount=0;matchMoves=0;
+  $('#matchCount').textContent='0';
+  $('#matchMoves').textContent='0';
+  $('#matchStatus').textContent='Every heart has a twin. Find all six.';
+  const board=$('#memoryBoard');
+  board.innerHTML='';
+
+  matchSymbols.forEach((symbol,index)=>{
+    const card=document.createElement('div');
+    card.className='memory-card-game';
+    card.dataset.symbol=symbol;
+    card.innerHTML=`
+      <div class="memory-face memory-back"></div>
+      <div class="memory-face memory-front">${symbol}</div>`;
+    card.addEventListener('click',()=>flipMatchCard(card));
+    board.appendChild(card);
+    matchCards.push(card);
+  });
+}
+
+function flipMatchCard(card){
+  if(matchLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+  card.classList.add('flipped');
+
+  if(!firstMatch){
+    firstMatch=card;
+    return;
+  }
+
+  secondMatch=card;
+  matchMoves++;
+  $('#matchMoves').textContent=matchMoves;
+  matchLock=true;
+
+  if(firstMatch.dataset.symbol===secondMatch.dataset.symbol){
+    setTimeout(()=>{
+      firstMatch.classList.add('matched');
+      secondMatch.classList.add('matched');
+      matchCount++;
+      $('#matchCount').textContent=matchCount;
+      burst(
+        (firstMatch.getBoundingClientRect().left+secondMatch.getBoundingClientRect().right)/2,
+        (firstMatch.getBoundingClientRect().top+secondMatch.getBoundingClientRect().bottom)/2,
+        16
+      );
+
+      firstMatch=null;
+      secondMatch=null;
+      matchLock=false;
+
+      if(matchCount===6){
+        if(!matchBest || matchMoves<matchBest){
+          matchBest=matchMoves;
+          localStorage.setItem('loveMatchBest',matchBest);
+          $('#matchBest').textContent=matchBest;
+        }
+        $('#matchStatus').textContent='You found every match. The hearts remembered each other. ♥';
+        burst(innerWidth/2,innerHeight/2,60);
+        toast('Perfect Match ♥');
+      }
+    },450);
+  }else{
+    setTimeout(()=>{
+      firstMatch.classList.remove('flipped');
+      secondMatch.classList.remove('flipped');
+      firstMatch=null;
+      secondMatch=null;
+      matchLock=false;
+      $('#matchStatus').textContent='Not a match... try another pair.';
+    },850);
+  }
+}
+
+startLoveMatch();
+
+/* countdown */
+let finalStarted=false;
+function startCountdown(){
+  show('countdown');let n=5;$('#countdownNumber').textContent=n;
+  const t=setInterval(()=>{n--;if(n>0)$('#countdownNumber').textContent=n;else{clearInterval(t);$('#countdownNumber').textContent='♥';setTimeout(()=>show('final'),900)}},900);
+}
+
+/* final */
+function finalReveal(){
+  if(finalStarted)return;finalStarted=true;
+  const out=$('#finalCopy');
+  const lines=['LOVE IS NOT ONE MOMENT.','IT IS EVERY LITTLE MOMENT','THAT BECOMES FOREVER. ♥'];
+  let i=0;
+  function next(){if(i>=lines.length)return;out.animate([{opacity:.1,filter:'blur(12px)'},{opacity:1,filter:'blur(0)'}],{duration:900,fill:'forwards'});out.textContent=lines[i++];burst(innerWidth/2,innerHeight/2,35);if(i<lines.length)setTimeout(next,2200)}
+  next();
+}
+
+/* hidden keyboard easter egg */
+let code='';
+document.addEventListener('keydown',e=>{
+  code=(code+e.key.toLowerCase()).slice(-8);
+  if(code==='forever'){toast('SECRET MODE UNLOCKED ♥');burst(innerWidth/2,innerHeight/2,60);code=''}
+});
+
+/* BACKGROUND MUSIC */
+const bgMusic=$('#bgMusic');
+let musicOn=false;
+
+async function startMusic(){
+  try{
+    bgMusic.volume=0.25;
+    await bgMusic.play();
+    musicOn=true;
+    $('#soundBtn').textContent='♫';
+  }catch(err){
+    musicOn=false;
+    $('#soundBtn').textContent='♪';
+  }
+}
+
+function stopMusic(){
+  bgMusic.pause();
+  musicOn=false;
+  $('#soundBtn').textContent='♪';
+}
+
+$('#soundBtn').onclick=()=>{
+  if(musicOn){
+    stopMusic();
+    toast('Music OFF');
+  }else{
+    startMusic();
+    toast('Music ON');
+  }
+};
+
+/* LOGIN GATE */
+const LOGIN_USERNAME='kalai';
+const LOGIN_PASSWORD='goandsee';
+
+function unlockLove(e){
+  e.preventDefault();
+  const u=$('#loginUser').value.trim();
+  const p=$('#loginPass').value;
+  const err=$('#loginError');
+  if(u===LOGIN_USERNAME && p===LOGIN_PASSWORD){
+    err.textContent='';
+    $('#loginGate').classList.add('hide');
+    document.body.style.overflow='hidden';
+    burst(innerWidth/2,innerHeight/2,45);
+    toast('Universe unlocked ♥');
+    startMusic();
+  }else{
+    err.textContent='Username or password is incorrect.';
+    $('#loginPass').value='';
+    $('#loginPass').focus();
+  }
+}
+
+/* PHOTO VAULT */
+
+const photoInput = $('#photoInput');
+
+let savedPhotos = [];
+
+try {
+  savedPhotos = JSON.parse(
+    localStorage.getItem('loveVaultPhotos') || '[]'
+  );
+} catch(e) {
+  savedPhotos = [];
+}
+
+function savePhotos() {
+  try {
+    localStorage.setItem(
+      'loveVaultPhotos',
+      JSON.stringify(savedPhotos)
+    );
+  } catch(e) {
+    console.log('Could not save photos.');
+  }
+}
+
+if(photoInput) {
+
+  photoInput.addEventListener('change', e => {
+
+    const files = [...e.target.files]
+      .filter(file => file.type.startsWith('image/'));
+
+    files.forEach(file => {
+
+      const reader = new FileReader();
+
+      reader.onload = ev => {
+
+        savedPhotos.push({
+          src: ev.target.result,
+          name: file.name.replace(/\.[^.]+$/, '')
+        });
+
+        savePhotos();
+
+        addUploadedPhoto(
+          ev.target.result,
+          file.name.replace(/\.[^.]+$/, '')
+        );
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    photoInput.value = '';
+  });
+}
+
+function addUploadedPhoto(src, name) {
+
+  const grid = $('#photoGrid');
+
+  if(!grid) return;
+
+  const card = document.createElement('div');
+
+  card.className = 'photo-card uploaded-photo';
+
+  const img = document.createElement('img');
+
+  img.src = src;
+  img.alt = name;
+
+  const label = document.createElement('div');
+
+  label.className = 'photo-label';
+  label.textContent = name;
+
+  card.appendChild(img);
+  card.appendChild(label);
+
+  card.onclick = () => openPhoto(src);
+
+  grid.appendChild(card);
+}
+
+function clearPhotos() {
+
+  if(!savedPhotos.length) {
+    toast('No added photos to clear.');
+    return;
+  }
+
+  savedPhotos = [];
+
+  savePhotos();
+
+  const grid = $('#photoGrid');
+
+  if(grid) {
+
+    grid.querySelectorAll('.uploaded-photo')
+      .forEach(card => card.remove());
+
+  }
+
+  /*
+   * Remove only uploaded photos.
+   * Original ph1.jpeg - ph5.jpeg will remain.
+   */
+
+  toast('Added photos cleared ♥');
+}
+
+function openPhoto(src) {
+
+  const viewer = $('#photoViewer');
+  const image = $('#viewerImage');
+
+  if(!viewer || !image) return;
+
+  image.src = src;
+
+  viewer.classList.add('show');
+}
+
+function closePhoto(e) {
+
+  if(
+    e.target.id === 'photoViewer' ||
+    e.target.closest('.close-photo')
+  ) {
+
+    $('#photoViewer').classList.remove('show');
+
+  }
+}
+
+/* HEART HUNT GAME */
+let hunt={running:false,score:0,time:30,timer:null,spawn:null};
+let huntBest=Number(localStorage.getItem('loveHuntBest')||0);
+$('#huntBest').textContent=huntBest;
+
+function startHunt(){
+  if(hunt.running)return;
+  hunt.running=true;hunt.score=0;hunt.time=30;
+  $('#huntScore').textContent=0;$('#huntTime').textContent=30;
+  $('#huntStart').style.display='none';
+  $('#huntbox').querySelectorAll('.hunt-item').forEach(x=>x.remove());
+  clearInterval(hunt.timer);clearInterval(hunt.spawn);
+  hunt.timer=setInterval(()=>{
+    hunt.time--;$('#huntTime').textContent=hunt.time;
+    if(hunt.time<=0)endHunt();
+  },1000);
+  spawnHuntItem();
+  hunt.spawn=setInterval(spawnHuntItem,700);
+}
+function spawnHuntItem(){
+  if(!hunt.running)return;
+  const box=$('#huntbox');
+  const item=document.createElement('div');
+  item.className='hunt-item';
+  const good=Math.random()>.27;
+  item.classList.add(good?'gold-heart':'dark-heart');
+  item.textContent=good?'♥':'♥';
+  item.dataset.good=good?'1':'0';
+  const maxX=Math.max(10,box.clientWidth-65),maxY=Math.max(10,box.clientHeight-65);
+  item.style.left=(10+Math.random()*(maxX-10))+'px';
+  item.style.top=(10+Math.random()*(maxY-10))+'px';
+  item.onclick=(e)=>{
+    e.stopPropagation();
+    if(!hunt.running)return;
+    if(item.dataset.good==='1'){
+      hunt.score++;
+      $('#huntScore').textContent=hunt.score;
+      burst(e.clientX,e.clientY,8);
+      item.remove();
+      if(hunt.score>=12)winHunt();
+    }else{
+      hunt.score=Math.max(0,hunt.score-2);
+      $('#huntScore').textContent=hunt.score;
+      item.animate([{transform:'scale(1)'},{transform:'scale(.2) rotate(30deg)',opacity:0}],{duration:250});
+      setTimeout(()=>item.remove(),220);
+      toast('Oops! Dark heart -2');
+    }
+  };
+  box.appendChild(item);
+  setTimeout(()=>item.remove(),1800);
+}
+function winHunt(){
+  if(!hunt.running)return;
+  clearInterval(hunt.timer);clearInterval(hunt.spawn);hunt.running=false;
+  if(hunt.score>huntBest){huntBest=hunt.score;localStorage.setItem('loveHuntBest',huntBest);$('#huntBest').textContent=huntBest}
+  $('#huntbox').querySelectorAll('.hunt-item').forEach(x=>x.remove());
+  burst(innerWidth/2,innerHeight/2,55);
+  $('#huntStart').style.display='grid';
+  $('#huntStart').innerHTML='<div class="hunt-message">You caught enough hearts! ♥</div><div class="hunt-result">Score: '+hunt.score+'</div><button class="btn" onclick="startHunt()">Play Again</button>';
+}
+function endHunt(){
+  if(!hunt.running)return;
+  clearInterval(hunt.timer);clearInterval(hunt.spawn);hunt.running=false;
+  if(hunt.score>huntBest){huntBest=hunt.score;localStorage.setItem('loveHuntBest',huntBest);$('#huntBest').textContent=huntBest}
+  $('#huntbox').querySelectorAll('.hunt-item').forEach(x=>x.remove());
+  $('#huntStart').style.display='grid';
+  $('#huntStart').innerHTML='<div class="hunt-message">Time is up ♥</div><div class="hunt-result">Score: '+hunt.score+'</div><button class="btn" onclick="startHunt()">Try Again</button>';
+}
+
+</script>
+</body>
+</html>
